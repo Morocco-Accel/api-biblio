@@ -10,7 +10,7 @@ Python 3.13 project managed with `uv` (`uv.lock`, `pyproject.toml`); `requiremen
 - Run the dev server with reload: `uv run fastapi dev main.py`
 - Run in production mode: `uv run fastapi run main.py`
 - Interactive API docs once the server is up: `/docs` (Swagger UI), `/redoc`, raw spec at `/openapi.json`
-- Configuration comes from `src/core/config.py` (`settings`), which reads environment variables and the root `.env`. Required keys: `DATABASE_URL`, `SECRET_KEY`. Optional: `ACCESS_TOKEN_EXPIRE_MINUTES` (default 15), `REFRESH_TOKEN_EXPIRE_DAYS` (default 7). `.env` is the only environment file; it is git-ignored and holds the real values. The app fails at import if a required key is missing. Don't hardcode values in code.
+- Configuration comes from `src/core/config.py` (`settings`), which reads environment variables and the root `.env`. Required keys: `MYSQL_HOST`, `MYSQL_USER`, `MYSQL_DATABASE`, `SECRET_KEY`. Optional: `MYSQL_PORT` (default 3306), `MYSQL_PASSWORD` (default empty). `DATABASE_URL` is derived from the `MYSQL_*` keys (password URL-encoded), not set directly. Optional: `ACCESS_TOKEN_EXPIRE_MINUTES` (default 15), `REFRESH_TOKEN_EXPIRE_DAYS` (default 7). `.env` is the only environment file; it is git-ignored and holds the real values. The app fails at import if a required key is missing. Don't hardcode values in code.
 
 Migrations (Alembic, config in `alembic/env.py`, URL from `settings.DATABASE_URL`):
 - Apply all migrations to MySQL: `powershell -ExecutionPolicy Bypass -File scripts\migrate.ps1` (checks the connection, runs `alembic upgrade head`; create the database first with `scripts/setup_database.sql`).
