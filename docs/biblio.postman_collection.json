@@ -1,0 +1,3013 @@
+{
+  "info": {
+    "_postman_id": "00f8c87f-8b8c-58a1-8f37-e35705dbdaf5",
+    "name": "Biblio API",
+    "description": "Collection générée à partir de l'application (spécification OpenAPI) et de docs/API.md.\n\nOrdre conseillé : 1) Authentification > Connexion adhérent ou admin (les jetons sont enregistrés automatiquement), 2) le reste. Les variables {{id_...}} se remplissent avec les identifiants réels de votre base. Un compte créé par un admin doit d'abord changer son mot de passe (403 sinon). Les emails des comptes sont générés au hasard à chaque envoi. L'ISBN (création de livre) et le code-barres (création d'exemplaire) sont fixes : changez-les avant de rejouer la collection, sinon 409.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentification",
+      "item": [
+        {
+          "name": "Inscription Adherent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/inscription/adherent",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "inscription",
+                "adherent"
+              ],
+              "query": []
+            },
+            "description": "Public self-registration. Admin accounts are created by a super_admin, not here.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\",\n  \"prenom\": \"Sara\",\n  \"email\": \"{{$randomEmail}}\",\n  \"mot_de_passe\": \"MotDePasse123\",\n  \"telephone\": \"0600000000\",\n  \"pic_profile\": \"https://example.ma/photo.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login Adherent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/adherent/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "adherent",
+                "login"
+              ],
+              "query": []
+            },
+            "description": "Login for adherent accounts only. Admin accounts get 403 here even with the right password.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_adherent}}\",\n  \"password\": \"{{mot_de_passe_adherent}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set('access_token', j.access_token);",
+                  "  pm.collectionVariables.set('refresh_token', j.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/admin/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "admin",
+                "login"
+              ],
+              "query": []
+            },
+            "description": "Login for admin and super_admin accounts. Adherent accounts get 403 here even with the right password.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_admin}}\",\n  \"password\": \"{{mot_de_passe_admin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set('access_token', j.access_token);",
+                  "  pm.collectionVariables.set('refresh_token', j.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ],
+              "query": []
+            },
+            "description": "Refresh",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set('access_token', j.access_token);",
+                  "  pm.collectionVariables.set('refresh_token', j.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ],
+              "query": []
+            },
+            "description": "Logout",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Inscription Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/inscription/admin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "inscription",
+                "admin"
+              ],
+              "query": []
+            },
+            "description": "Create an admin account. Only a super_admin may call this. The new admin gets a temporary\npassword and must change it at first login.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\",\n  \"prenom\": \"Sara\",\n  \"email\": \"{{$randomEmail}}\",\n  \"telephone\": \"0600000000\",\n  \"pic_profile\": \"https://example.ma/photo.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compte",
+      "item": [
+        {
+          "name": "Moi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/compte/moi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "compte",
+                "moi"
+              ],
+              "query": []
+            },
+            "description": "Moi",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Supprimer Moi",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/compte/moi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "compte",
+                "moi"
+              ],
+              "query": []
+            },
+            "description": "Deletes the caller's own account. Refused with 409 when it has loans, reservations, carts or orders.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier Moi",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/compte/moi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "compte",
+                "moi"
+              ],
+              "query": []
+            },
+            "description": "Modifier Moi",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\",\n  \"prenom\": \"Sara\",\n  \"telephone\": \"0600000000\",\n  \"pic_profile\": \"https://example.ma/photo.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Changer Mot De Passe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/compte/changer-mot-de-passe",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "compte",
+                "changer-mot-de-passe"
+              ],
+              "query": []
+            },
+            "description": "Changer Mot De Passe",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"AncienMotDePasse1\",\n  \"new_password\": \"NouveauMotDePasse1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalogue public",
+      "item": [
+        {
+          "name": "Obtenir Livre",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalogue/livres/{{id_livre}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalogue",
+                "livres",
+                "{{id_livre}}"
+              ],
+              "query": []
+            },
+            "description": "Public book detail: same fields as the list, including publisher, category and authors.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Lister Livres",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalogue/livres?prix_min=&prix_max=&categorie=&auteur=&titre=&isbn=&page=&taille=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalogue",
+                "livres"
+              ],
+              "query": [
+                {
+                  "key": "prix_min",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "prix_max",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "categorie",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "auteur",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "titre",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "isbn",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "taille",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Public book search. Filters combine with AND. `categorie` and `auteur` match part of a name\n(case-insensitive); `isbn` matches exactly, with or without hyphens.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalogue (écriture)",
+      "item": [
+        {
+          "name": "Modifier Livre",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/catalogue/livres/{{id_livre}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalogue",
+                "livres",
+                "{{id_livre}}"
+              ],
+              "query": []
+            },
+            "description": "Modifier Livre",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Titre modifié\",\n  \"stock_vente\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer Livre",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalogue/livres/{{id_livre}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalogue",
+                "livres",
+                "{{id_livre}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Livre",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Livre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/catalogue/livres",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalogue",
+                "livres"
+              ],
+              "query": []
+            },
+            "description": "Creer Livre",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"9781234567897\",\n  \"titre\": \"Nouveau livre\",\n  \"description\": \"Description du livre.\",\n  \"quantite_totale\": 3,\n  \"annee_publication\": 2024,\n  \"prix_vente\": \"75.00\",\n  \"stock_vente\": 3,\n  \"id_editeur\": \"{{id_editeur}}\",\n  \"id_categorie\": \"{{id_categorie}}\",\n  \"auteur_ids\": [\n    \"{{id_auteur}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Éditeurs",
+      "item": [
+        {
+          "name": "Lister Editeurs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/editeurs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "editeurs"
+              ],
+              "query": []
+            },
+            "description": "Lister Editeurs",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Editeur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/editeurs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "editeurs"
+              ],
+              "query": []
+            },
+            "description": "Creer Editeur",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\",\n  \"pays\": \"France\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtenir Editeur",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/editeurs/{{id_editeur}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "editeurs",
+                "{{id_editeur}}"
+              ],
+              "query": []
+            },
+            "description": "Obtenir Editeur",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier Editeur",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/editeurs/{{id_editeur}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "editeurs",
+                "{{id_editeur}}"
+              ],
+              "query": []
+            },
+            "description": "Modifier Editeur",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\",\n  \"pays\": \"France\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer Editeur",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/editeurs/{{id_editeur}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "editeurs",
+                "{{id_editeur}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Editeur",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catégories",
+      "item": [
+        {
+          "name": "Lister Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ],
+              "query": []
+            },
+            "description": "Lister Categories",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Categorie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ],
+              "query": []
+            },
+            "description": "Creer Categorie",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtenir Categorie",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories/{{id_categorie}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "{{id_categorie}}"
+              ],
+              "query": []
+            },
+            "description": "Obtenir Categorie",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier Categorie",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories/{{id_categorie}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "{{id_categorie}}"
+              ],
+              "query": []
+            },
+            "description": "Modifier Categorie",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer Categorie",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories/{{id_categorie}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "{{id_categorie}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Categorie",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auteurs",
+      "item": [
+        {
+          "name": "Lister Auteurs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auteurs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auteurs"
+              ],
+              "query": []
+            },
+            "description": "Lister Auteurs",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Auteur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auteurs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auteurs"
+              ],
+              "query": []
+            },
+            "description": "Creer Auteur",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\",\n  \"prenom\": \"Sara\",\n  \"nationalite\": \"Française\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtenir Auteur",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auteurs/{{id_auteur}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auteurs",
+                "{{id_auteur}}"
+              ],
+              "query": []
+            },
+            "description": "Obtenir Auteur",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier Auteur",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auteurs/{{id_auteur}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auteurs",
+                "{{id_auteur}}"
+              ],
+              "query": []
+            },
+            "description": "Modifier Auteur",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\",\n  \"prenom\": \"Sara\",\n  \"nationalite\": \"Française\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer Auteur",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auteurs/{{id_auteur}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auteurs",
+                "{{id_auteur}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Auteur",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exemplaires",
+      "item": [
+        {
+          "name": "Lister Exemplaires",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/exemplaires?id_livre=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "exemplaires"
+              ],
+              "query": [
+                {
+                  "key": "id_livre",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "All copies, or only those of one book when `id_livre` is given.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Exemplaire",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/exemplaires",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "exemplaires"
+              ],
+              "query": []
+            },
+            "description": "Creer Exemplaire",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code_barre\": \"EX-0001\",\n  \"id_livre\": \"{{id_livre}}\",\n  \"etat\": \"bon\",\n  \"statut\": \"disponible\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtenir Exemplaire",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/exemplaires/{{id_exemplaire}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "exemplaires",
+                "{{id_exemplaire}}"
+              ],
+              "query": []
+            },
+            "description": "Obtenir Exemplaire",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier Exemplaire",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/exemplaires/{{id_exemplaire}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "exemplaires",
+                "{{id_exemplaire}}"
+              ],
+              "query": []
+            },
+            "description": "Modifier Exemplaire",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etat\": \"use\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer Exemplaire",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/exemplaires/{{id_exemplaire}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "exemplaires",
+                "{{id_exemplaire}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Exemplaire",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Favoris",
+      "item": [
+        {
+          "name": "Lister Favoris",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/favoris",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "favoris"
+              ],
+              "query": []
+            },
+            "description": "Lister Favoris",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajouter Favori",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/favoris",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "favoris"
+              ],
+              "query": []
+            },
+            "description": "Ajouter Favori",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_livre\": \"{{id_livre}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Retirer Favori",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/favoris/{{id_livre}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "favoris",
+                "{{id_livre}}"
+              ],
+              "query": []
+            },
+            "description": "Retirer Favori",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Emprunts",
+      "item": [
+        {
+          "name": "Lister Emprunts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/emprunts?id_utilisateur=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "emprunts"
+              ],
+              "query": [
+                {
+                  "key": "id_utilisateur",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Staff see every loan and can filter by account. Other accounts see only their own loans.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Emprunt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/emprunts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "emprunts"
+              ],
+              "query": []
+            },
+            "description": "Creer Emprunt",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_utilisateur\": \"{{id_utilisateur}}\",\n  \"id_exemplaire\": \"{{id_exemplaire}}\",\n  \"date_retour_prevue\": \"2026-12-24\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtenir Emprunt",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/emprunts/{{id_emprunt}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "emprunts",
+                "{{id_emprunt}}"
+              ],
+              "query": []
+            },
+            "description": "Obtenir Emprunt",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier Emprunt",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/emprunts/{{id_emprunt}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "emprunts",
+                "{{id_emprunt}}"
+              ],
+              "query": []
+            },
+            "description": "Modifier Emprunt",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date_retour_prevue\": \"2026-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer Emprunt",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/emprunts/{{id_emprunt}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "emprunts",
+                "{{id_emprunt}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Emprunt",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Retourner Emprunt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/emprunts/{{id_emprunt}}/retour",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "emprunts",
+                "{{id_emprunt}}",
+                "retour"
+              ],
+              "query": []
+            },
+            "description": "Closes the loan and frees the copy. Late returns don't create a fine automatically: add one with POST /amendes.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date_retour_effective\": \"2026-12-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Amendes",
+      "item": [
+        {
+          "name": "Lister Amendes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/amendes?id_utilisateur=&id_emprunt=&payee=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "amendes"
+              ],
+              "query": [
+                {
+                  "key": "id_utilisateur",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "id_emprunt",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "payee",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Lister Amendes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Amende",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/amendes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "amendes"
+              ],
+              "query": []
+            },
+            "description": "Creer Amende",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_emprunt\": \"{{id_emprunt}}\",\n  \"montant\": \"12.50\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtenir Amende",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/amendes/{{id_amende}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "amendes",
+                "{{id_amende}}"
+              ],
+              "query": []
+            },
+            "description": "Obtenir Amende",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier Amende",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/amendes/{{id_amende}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "amendes",
+                "{{id_amende}}"
+              ],
+              "query": []
+            },
+            "description": "Modifier Amende",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payee\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer Amende",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/amendes/{{id_amende}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "amendes",
+                "{{id_amende}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Amende",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Réservations",
+      "item": [
+        {
+          "name": "Lister Reservations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservations?id_utilisateur=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservations"
+              ],
+              "query": [
+                {
+                  "key": "id_utilisateur",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Lister Reservations",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Reservation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservations"
+              ],
+              "query": []
+            },
+            "description": "Creer Reservation",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_livre\": \"{{id_livre}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtenir Reservation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservations/{{id_reservation}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservations",
+                "{{id_reservation}}"
+              ],
+              "query": []
+            },
+            "description": "Obtenir Reservation",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier Reservation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservations/{{id_reservation}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservations",
+                "{{id_reservation}}"
+              ],
+              "query": []
+            },
+            "description": "Modifier Reservation",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"prete\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer Reservation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservations/{{id_reservation}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservations",
+                "{{id_reservation}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Reservation",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paniers",
+      "item": [
+        {
+          "name": "Creer Panier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/paniers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "paniers"
+              ],
+              "query": []
+            },
+            "description": "Creer Panier",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lister Paniers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/paniers?id_utilisateur=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "paniers"
+              ],
+              "query": [
+                {
+                  "key": "id_utilisateur",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Lister Paniers",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mon Panier",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/paniers/moi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "paniers",
+                "moi"
+              ],
+              "query": []
+            },
+            "description": "Mon Panier",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtenir Panier",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/paniers/{{id_panier}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "paniers",
+                "{{id_panier}}"
+              ],
+              "query": []
+            },
+            "description": "Obtenir Panier",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Supprimer Panier",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/paniers/{{id_panier}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "paniers",
+                "{{id_panier}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Panier",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Valider Panier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/paniers/{{id_panier}}/valider",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "paniers",
+                "{{id_panier}}",
+                "valider"
+              ],
+              "query": []
+            },
+            "description": "Purchases become one order; reservations become reservations. The cart is then closed.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajouter Ligne",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/paniers/{{id_panier}}/lignes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "paniers",
+                "{{id_panier}}",
+                "lignes"
+              ],
+              "query": []
+            },
+            "description": "Ajouter Ligne",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_livre\": \"{{id_livre}}\",\n  \"type_action\": \"achat\",\n  \"quantite\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Modifier Ligne",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/paniers/{{id_panier}}/lignes/{{id_ligne}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "paniers",
+                "{{id_panier}}",
+                "lignes",
+                "{{id_ligne}}"
+              ],
+              "query": []
+            },
+            "description": "Modifier Ligne",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantite\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer Ligne",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/paniers/{{id_panier}}/lignes/{{id_ligne}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "paniers",
+                "{{id_panier}}",
+                "lignes",
+                "{{id_ligne}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Ligne",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Commandes",
+      "item": [
+        {
+          "name": "Passer Commande",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/commandes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "commandes"
+              ],
+              "query": []
+            },
+            "description": "Orders the given books for the caller, at their current prices. Stock is reserved immediately.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lignes\": [\n    {\n      \"id_livre\": \"{{id_livre}}\",\n      \"quantite\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Lister Commandes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/commandes?id_utilisateur=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "commandes"
+              ],
+              "query": [
+                {
+                  "key": "id_utilisateur",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Lister Commandes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtenir Commande",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/commandes/{{id_commande}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "commandes",
+                "{{id_commande}}"
+              ],
+              "query": []
+            },
+            "description": "Obtenir Commande",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier Statut",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/commandes/{{id_commande}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "commandes",
+                "{{id_commande}}"
+              ],
+              "query": []
+            },
+            "description": "Modifier Statut",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"annulee\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer Commande",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/commandes/{{id_commande}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "commandes",
+                "{{id_commande}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Commande",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajouter Ligne",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/commandes/{{id_commande}}/lignes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "commandes",
+                "{{id_commande}}",
+                "lignes"
+              ],
+              "query": []
+            },
+            "description": "Ajouter Ligne",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_livre\": \"{{id_livre}}\",\n  \"quantite\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Modifier Ligne",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/commandes/{{id_commande}}/lignes/{{id_ligne}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "commandes",
+                "{{id_commande}}",
+                "lignes",
+                "{{id_ligne}}"
+              ],
+              "query": []
+            },
+            "description": "Modifier Ligne",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantite\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer Ligne",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/commandes/{{id_commande}}/lignes/{{id_ligne}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "commandes",
+                "{{id_commande}}",
+                "lignes",
+                "{{id_ligne}}"
+              ],
+              "query": []
+            },
+            "description": "Supprimer Ligne",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administration",
+      "item": [
+        {
+          "name": "Creer Adherent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/utilisateurs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "utilisateurs"
+              ],
+              "query": []
+            },
+            "description": "Admins and super_admins create adherent accounts only. Admin accounts need a super_admin\n(see POST /auth/inscription/admin). The temporary password is returned once, in this response.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\",\n  \"prenom\": \"Sara\",\n  \"email\": \"{{$randomEmail}}\",\n  \"telephone\": \"0600000000\",\n  \"pic_profile\": \"https://example.ma/photo.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Lister Utilisateurs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/utilisateurs?nom=&prenom=&email=&telephone=&status=&role=&page=&taille=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "utilisateurs"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "prenom",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "email",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "telephone",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "role",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "taille",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "super_admin: admin and adherent accounts. admin: adherent accounts only.\nText filters match part of the value (case-insensitive). `status` is `actif` or `inactif`.\n`role` is limited to the roles the caller may see.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Supprimer Utilisateur",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/utilisateurs/{{id_utilisateur}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "utilisateurs",
+                "{{id_utilisateur}}"
+              ],
+              "query": []
+            },
+            "description": "Same visibility as the list: super_admin may delete admin and adherent accounts, admin only adherent.\nAccounts with loans, reservations, carts or orders are refused with 409 to keep that history.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtenir Utilisateur",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/utilisateurs/{{id_utilisateur}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "utilisateurs",
+                "{{id_utilisateur}}"
+              ],
+              "query": []
+            },
+            "description": "Same visibility as the list. An account the caller may not see returns 404, not 403,\nso the response doesn't reveal that it exists.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier Utilisateur",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/utilisateurs/{{id_utilisateur}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "utilisateurs",
+                "{{id_utilisateur}}"
+              ],
+              "query": []
+            },
+            "description": "Same visibility as the list (404 otherwise). Changing `role` needs a super_admin, and nobody\ncan change their own role or status. Only the fields sent are changed.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telephone\": \"0611223344\",\n  \"actif\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "email_adherent",
+      "value": "sara@example.ma"
+    },
+    {
+      "key": "mot_de_passe_adherent",
+      "value": "MotDePasse123"
+    },
+    {
+      "key": "email_admin",
+      "value": "admin@example.ma"
+    },
+    {
+      "key": "mot_de_passe_admin",
+      "value": "MotDePasseAdmin1"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    },
+    {
+      "key": "id_livre",
+      "value": "1"
+    },
+    {
+      "key": "id_editeur",
+      "value": "1"
+    },
+    {
+      "key": "id_categorie",
+      "value": "1"
+    },
+    {
+      "key": "id_auteur",
+      "value": "1"
+    },
+    {
+      "key": "id_utilisateur",
+      "value": "1"
+    },
+    {
+      "key": "id_exemplaire",
+      "value": "1"
+    },
+    {
+      "key": "id_emprunt",
+      "value": "1"
+    },
+    {
+      "key": "id_amende",
+      "value": "1"
+    },
+    {
+      "key": "id_reservation",
+      "value": "1"
+    },
+    {
+      "key": "id_panier",
+      "value": "1"
+    },
+    {
+      "key": "id_ligne",
+      "value": "1"
+    },
+    {
+      "key": "id_commande",
+      "value": "1"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  }
+}
