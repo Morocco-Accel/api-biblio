@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     MYSQL_PORT: int = 3306
     MYSQL_PASSWORD: str = ""
+    # Set to true for hosted MySQL that requires TLS (e.g. Aiven). Off for the local server.
+    MYSQL_SSL: bool = False
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
