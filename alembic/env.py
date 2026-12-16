@@ -12,7 +12,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Default: DATABASE_URL from .env. Override for one run with:
+# Default: DATABASE_URL from the env file for APP_ENV (.env.dev or .env.production). Override for one run with:
 #   uv run alembic -x url=sqlite:///some/file.db ...
 url = context.get_x_argument(as_dictionary=True).get("url", settings.DATABASE_URL)
 config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))

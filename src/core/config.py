@@ -1,23 +1,29 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote_plus
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# APP_ENV picks the env file: "dev" (default) reads .env.dev, "production" reads .env.production.
+# It is read straight from the process environment, not from a file, so it can select the file.
 # Anchored to the project root so the lookup doesn't depend on the working directory.
-ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+APP_ENV = os.environ.get("APP_ENV", "dev").strip().lower()
+if APP_ENV not in ("dev", "production"):
+    raise RuntimeError(f"APP_ENV must be 'dev' or 'production', got {APP_ENV!r}")
+ENV_FILE = Path(__file__).resolve().parents[2] / f".env.{APP_ENV}"
 
 
 class Settings(BaseSettings):
-    """Application settings, loaded from environment variables and the root .env file."""
+    """Application settings. Real environment variables override the values in ENV_FILE."""
 
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
     MYSQL_HOST: str
+    MYSQL_PORT: int
     MYSQL_USER: str
     MYSQL_DATABASE: str
     SECRET_KEY: str
-    MYSQL_PORT: int = 3306
     MYSQL_PASSWORD: str = ""
     # Set to true for hosted MySQL that requires TLS (e.g. Aiven). Off for the local server.
     MYSQL_SSL: bool = False

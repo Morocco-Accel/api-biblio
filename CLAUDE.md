@@ -10,10 +10,11 @@ Python 3.13 project managed with `uv` (`uv.lock`, `pyproject.toml`); `requiremen
 - Run the dev server with reload: `uv run fastapi dev main.py`
 - Run in production mode: `uv run fastapi run main.py`
 - Interactive API docs once the server is up: `/docs` (Swagger UI), `/redoc`, raw spec at `/openapi.json`
-- Configuration comes from `src/core/config.py` (`settings`), which reads environment variables and the root `.env`. Required keys: `MYSQL_HOST`, `MYSQL_USER`, `MYSQL_DATABASE`, `SECRET_KEY`. Optional: `MYSQL_PORT` (default 3306), `MYSQL_PASSWORD` (default empty). `DATABASE_URL` is derived from the `MYSQL_*` keys (password URL-encoded), not set directly. Optional: `ACCESS_TOKEN_EXPIRE_MINUTES` (default 15), `REFRESH_TOKEN_EXPIRE_DAYS` (default 7). `.env` is the only environment file; it is git-ignored and holds the real values. The app fails at import if a required key is missing. Don't hardcode values in code.
+- Configuration comes from `src/core/config.py` (`settings`). The `APP_ENV` environment variable selects the env file: `dev` (default) reads the root `.env.dev`, `production` reads `.env.production`. Any other value fails at import. Real environment variables always override the file, so on FastAPI Cloud the platform's variables are used (no file is uploaded). Required keys: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_DATABASE`, `SECRET_KEY` (no silent port fallback; the value must come from the env file or the platform). Optional: `MYSQL_PASSWORD` (default empty), `MYSQL_SSL` (default false; set `true` for Aiven). `DATABASE_URL` is derived from the `MYSQL_*` keys (password URL-encoded), not set directly. Optional: `ACCESS_TOKEN_EXPIRE_MINUTES` (default 15), `REFRESH_TOKEN_EXPIRE_DAYS` (default 7). Both env files are git-ignored (`.env.*`) and hold real values; `.env.production` is a local copy, the deployed values live on the platform. The app fails at import if a required key is missing. Don't hardcode values in code.
 
 Migrations (Alembic, config in `alembic/env.py`, URL from `settings.DATABASE_URL`):
-- Apply all migrations to MySQL: `powershell -ExecutionPolicy Bypass -File scripts\migrate.ps1` (checks the connection, runs `alembic upgrade head`; create the database first with `scripts/setup_database.sql`).
+- Apply all migrations to MySQL: `powershell -ExecutionPolicy Bypass -File scripts\migrate.ps1` for dev, or `... -File scripts\migrate.ps1 -AppEnv production` for production (sets `APP_ENV`, checks the connection, runs `alembic upgrade head`; create the database first with `scripts/setup_database.sql`).
+- To run anything against production config locally, prefix with `APP_ENV=production` (for example `APP_ENV=production uv run alembic upgrade head`). Default is dev.
 - Or apply by hand: `uv run alembic upgrade head`. `scripts/schema_mysql.sql` is the same DDL as a plain SQL file, generated with `--sql`.
 - Create a migration after changing models: `uv run alembic revision --autogenerate -m "message"`, then review the generated file
 - Preview SQL without connecting: `uv run alembic upgrade head --sql`
@@ -46,12 +47,12 @@ There is currently no test runner, linter, or formatter configured (no pytest/ru
   - Two "at most one active" rules use a `Computed` persisted column plus a unique index, because MySQL has no partial indexes: one active cart per user (`Panier.actif_utilisateur`) and one active loan per copy (`Emprunt.exemplaire_actif`). Keep these when editing those models.
   - Column and table names are French; keep to that convention.
 - Migrations: `alembic/versions/` holds the revisions, in order: `6998252a488d_initial_schema.py`, then `19513afb0f60_add_refresh_tokens.py`. They were generated against SQLite, so they're dialect-neutral; MySQL SQL can be previewed with `--sql`. Don't edit an applied revision; add a new one.
-- `src/core/config.py` defines `Settings` and the `settings` singleton. Add new config as fields on `Settings` and the matching key to `.env`.
+- `src/core/config.py` defines `Settings` and the `settings` singleton. Add new config as fields on `Settings` and the matching key to both `.env.dev` and `.env.production`.
 - Only the user/auth domain has services, routes, and schemas. Catalogue, cart, order, and loan endpoints don't exist yet.
 
 ## Known state
 
 - The local database server is MariaDB 10.4 (not MySQL). Migrations use syntax that works on both; `DROP CONSTRAINT` is used instead of `DROP CHECK`.
-- `DATABASE_URL` in `.env` uses the passwordless `root` login on `localhost`. The `biblio` database exists and is at revision `d63af98486b5` (head): 16 tables including `alembic_version`.
+- `.env.dev` sets `MYSQL_USER=root` with no password, on `localhost` (`DATABASE_URL` is derived from it). The `biblio` database exists and is at revision `d63af98486b5` (head): 16 tables including `alembic_version`.
 - Only the user/auth domain has services, routes, and schemas. Catalogue, cart, order, and loan endpoints don't exist yet.
 - Dependencies were added with `uv add` (SQLAlchemy, PyMySQL, Alembic, PyJWT, bcrypt, pydantic-settings, python-dotenv, email-validator). `requirements.txt` may still need regenerating with `uv export`.
