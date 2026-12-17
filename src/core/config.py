@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     MYSQL_SSL: bool = False
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    # On by default: at startup, the app adds fictitious books, authors and publishers for testing.
+    # Idempotent, so redeploys don't duplicate them. Set to false to stop seeding.
+    SEED_MOCK_CATALOGUE: bool = True
 
     @property
     def DATABASE_URL(self) -> str:

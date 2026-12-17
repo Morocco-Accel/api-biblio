@@ -20,8 +20,9 @@ Migrations (Alembic, config in `alembic/env.py`, URL from `settings.DATABASE_URL
 - Preview SQL without connecting: `uv run alembic upgrade head --sql`
 - Autogenerate against another database for one run: `uv run alembic -x url=sqlite:///path/to.db revision --autogenerate -m "..."`
 
-Bootstrap the first super_admin (the only account that can create admins; prints a temporary password once; it must be changed at first login):
-- `uv run python -m scripts.create_super_admin --email root@example.ma --nom Nom --prenom Prenom`
+Bootstrap the first super_admin (the only account that can create admins; it must change its password at first login):
+- Automatic: at startup (`lifespan` in `main.py`), if no super_admin exists, the app creates `root@example.ma` with a generated temporary password and logs it once (`Super admin created: ...`). No environment variables are needed. Startup does nothing once a super_admin exists.
+- Manual: `uv run python -m scripts.create_super_admin --email root@example.ma --nom Nom --prenom Prenom` (prints a temporary password once).
 
 There is currently no test runner, linter, or formatter configured (no pytest/ruff in dependencies, no test directory). Add the tooling to `pyproject.toml` before assuming any test or lint command.
 

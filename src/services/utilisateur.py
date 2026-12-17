@@ -2,6 +2,7 @@ import secrets
 from dataclasses import dataclass
 
 from sqlalchemy import exists, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from src.core.roles import ROLE_SUPER_ADMIN
@@ -208,6 +209,39 @@ def creer_compte_temporaire(db: Session, data: CompteTemporaireCreate, role: Rol
         pic_profile=data.pic_profile,
         doit_changer_mot_de_passe=True,
     )
+    return utilisateur, temporaire
+
+
+def creer_super_admin_initial(
+    db: Session, *, email: str, nom: str, prenom: str
+) -> tuple[Utilisateur, str] | None:
+    """Create the first super_admin with a generated temporary password, if no super_admin exists yet.
+
+    Returns the account and the plain password, which the caller shows once. Returns None when a
+    super_admin already exists or another worker created it first. The account must change its
+    password at first login. If the email already belongs to a non-super_admin account,
+    EmailDejaUtilise is raised so the conflict is visible.
+    """
+    deja_present = db.scalar(select(exists().where(Utilisateur.role == RoleModele.super_admin)))
+    if deja_present:
+        return None
+    temporaire = generer_mot_de_passe_temporaire()
+    try:
+        utilisateur = _creer(
+            db,
+            nom=nom,
+            prenom=prenom,
+            email=email,
+            mot_de_passe=temporaire,
+            role=ROLE_SUPER_ADMIN,
+            telephone=None,
+            pic_profile=None,
+            doit_changer_mot_de_passe=True,
+        )
+    except IntegrityError:
+        # Another worker inserted the same email at the same moment (unique index on email).
+        db.rollback()
+        return None
     return utilisateur, temporaire
 
 

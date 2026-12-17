@@ -1,12 +1,58 @@
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
+from src.core.config import settings
+from src.db import SessionLocal
 from src.routers import private, public
+from src.services import catalogue_factice as service_catalogue
+from src.services import utilisateur as service
 
-app = FastAPI()
+# "uvicorn.error" is the logger uvicorn itself prints through, so these lines show in the deploy logs.
+logger = logging.getLogger("uvicorn.error")
+
+# The root super_admin created at startup when no super_admin exists yet.
+# Its password is generated and printed once in the logs; it must be changed at first login.
+ROOT_EMAIL = "root@example.ma"
+ROOT_NOM = "Admin"
+ROOT_PRENOM = "Super"
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Startup runs after the migrations have been applied.
+    with SessionLocal() as db:
+        cree = service.creer_super_admin_initial(db, email=ROOT_EMAIL, nom=ROOT_NOM, prenom=ROOT_PRENOM)
+    if cree is not None:
+        utilisateur, mot_de_passe = cree
+        logger.warning(
+            "Super admin created: email=%s, temporary password=%s. Change it at first login.",
+            utilisateur.email,
+            mot_de_passe,
+        )
+    else:
+        logger.info("Super admin bootstrap: no account created (a super_admin already exists).")
+
+    # Startup: add the mock catalogue for testing (idempotent). Off when SEED_MOCK_CATALOGUE is false.
+    if settings.SEED_MOCK_CATALOGUE:
+        with SessionLocal() as db:
+            crees = service_catalogue.semer_catalogue_factice(db)
+        logger.info(
+            "Sample catalogue: %(livres)d livres, %(auteurs)d auteurs, %(editeurs)d editeurs created, "
+            "%(anciens_supprimes)d old test books removed.",
+            crees,
+        )
+    else:
+        logger.info("Mock catalogue skipped: SEED_MOCK_CATALOGUE is false.")
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 @app.get("/")
 def root():
     return {"message": "API is running"}
-    
+
 app.include_router(public.router)
 app.include_router(private.router)
