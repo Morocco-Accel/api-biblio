@@ -2920,6 +2920,124 @@
           }
         }
       ]
+    },
+    {
+      "name": "Statistiques",
+      "description": "Chiffres du tableau de bord. Staff uniquement (admin et super_admin) ; un adhérent reçoit 403.",
+      "item": [
+        {
+          "name": "Emprunts En Cours",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/statistiques/emprunts-en-cours",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "statistiques",
+                "emprunts-en-cours"
+              ]
+            },
+            "description": "Emprunts non rendus, et ceux dont la date de retour prévue est dépassée (en_retard).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Emprunts Par Mois",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/statistiques/emprunts-par-mois",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "statistiques",
+                "emprunts-par-mois"
+              ]
+            },
+            "description": "Emprunts commencés par mois sur les 12 derniers mois (mois courant inclus), du plus ancien au plus récent.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Etat Du Fonds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/statistiques/etat-du-fonds",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "statistiques",
+                "etat-du-fonds"
+              ]
+            },
+            "description": "Répartition des exemplaires par statut (disponible, emprunte, reserve, perdu) avec pourcentage.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Livres Les Plus Empruntes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/statistiques/livres-les-plus-empruntes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "statistiques",
+                "livres-les-plus-empruntes"
+              ]
+            },
+            "description": "Top 5 des livres les plus empruntés, tous temps confondus.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
