@@ -23,8 +23,9 @@ La documentation interactive reste disponible sur le serveur lancé : `/docs` (S
 13. [Réservations](#13-réservations)
 14. [Paniers](#14-paniers)
 15. [Commandes](#15-commandes)
-16. [Règles métier transversales](#16-règles-métier-transversales)
-17. [Guide : ajouter, modifier, supprimer](#17-guide--ajouter-modifier-supprimer)
+16. [Statistiques](#16-statistiques)
+17. [Règles métier transversales](#17-règles-métier-transversales)
+18. [Guide : ajouter, modifier, supprimer](#18-guide--ajouter-modifier-supprimer)
 
 ---
 
@@ -632,7 +633,33 @@ Un adhérent ne peut que **annuler** sa commande, et seulement quand elle est `e
 
 ---
 
-## 16. Règles métier transversales
+## 16. Statistiques
+
+Chiffres du tableau de bord. Réservés au **Staff** (`admin` et `super_admin`) : un adhérent reçoit `403`.
+
+### GET `/statistiques/emprunts-en-cours`
+- **Accès** : Staff
+- **But** : emprunts non rendus (`date_retour_effective` vide), et ceux dont la date de retour prévue est dépassée.
+- **Sortie** : `en_cours` (nombre d'emprunts ouverts), `en_retard` (sous-ensemble dont `date_retour_prevue` est antérieure à aujourd'hui).
+
+### GET `/statistiques/emprunts-par-mois`
+- **Accès** : Staff
+- **But** : nombre d'emprunts commencés par mois, sur les 12 derniers mois (mois en cours inclus).
+- **Sortie** : liste de 12 éléments, du plus ancien au plus récent : `mois` (`YYYY-MM`), `nombre`. Un mois sans emprunt vaut `0`.
+
+### GET `/statistiques/etat-du-fonds`
+- **Accès** : Staff
+- **But** : répartition des exemplaires par statut.
+- **Sortie** : `total` (nombre d'exemplaires), `items` : `statut` (`disponible`, `emprunte`, `reserve`, `perdu`), `nombre`, `pourcentage` (arrondi à l'unité). Chaque statut figure, même à `0`.
+
+### GET `/statistiques/livres-les-plus-empruntes`
+- **Accès** : Staff
+- **But** : top 5 des livres les plus empruntés, tous temps confondus.
+- **Sortie** : liste de 5 éléments au maximum : `id_livre`, `titre`, `nombre_emprunts`. À égalité, l'ordre suit `id_livre`.
+
+---
+
+## 17. Règles métier transversales
 
 1. **Stock vendable** : décrémenté à la création de la commande (ou de la ligne), restitué à l'annulation ou à la suppression de ligne. L'ajout d'un livre au panier ne réserve rien.
 2. **Un seul panier actif par compte**, garanti par la base de données.
@@ -645,7 +672,7 @@ Un adhérent ne peut que **annuler** sa commande, et seulement quand elle est `e
 
 ---
 
-## 17. Guide : ajouter, modifier, supprimer
+## 18. Guide : ajouter, modifier, supprimer
 
 Cette section explique comment faire évoluer l'API en respectant l'architecture du projet.
 

@@ -16,6 +16,7 @@ from .inscription import router as inscription_router
 from .livres import router as livres_router
 from .paniers import router as paniers_router
 from .reservations import router as reservations_router
+from .statistiques import router as statistiques_router
 
 # Every route under private/ requires a valid access token. Routes can add stricter checks
 # (ActiveUser, AdminUser, SuperAdminUser) on top of this.
@@ -34,5 +35,6 @@ router.include_router(amendes_router)
 router.include_router(reservations_router)
 router.include_router(paniers_router)
 router.include_router(commandes_router)
+router.include_router(statistiques_router)
 
 __all__ = ["router"]
