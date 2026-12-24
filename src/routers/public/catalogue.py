@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Query, status
+from sqlalchemy.orm import Session
 
 from dependencies import DbSession
 from src.schemas.catalogue import LivrePage, LivreRead
@@ -14,13 +15,25 @@ TAILLE_PAR_DEFAUT = 12
 TAILLE_MAX = 100
 
 
+def _avec_disponibilite(db: Session, livres) -> list[LivreRead]:
+    """Public book read model, with the number of copies available to borrow."""
+    dispo = service.compter_disponibles(db, [livre.id_livre for livre in livres])
+    return [
+        LivreRead.model_validate(livre).model_copy(
+            update={"nb_exemplaires_disponibles": dispo[livre.id_livre]}
+        )
+        for livre in livres
+    ]
+
+
 @router.get("/livres/{id_livre}", response_model=LivreRead)
 def obtenir_livre(db: DbSession, id_livre: Annotated[int, Path(ge=1)]):
-    """Public book detail: same fields as the list, including publisher, category and authors."""
+    """Public book detail: same fields as the list, including publisher, category, authors
+    and the number of copies available."""
     livre = service.obtenir_livre(db, id_livre)
     if livre is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Livre introuvable")
-    return LivreRead.model_validate(livre)
+    return _avec_disponibilite(db, [livre])[0]
 
 
 @router.get("/livres", response_model=LivrePage)
@@ -53,7 +66,7 @@ def lister_livres(
     )
     livres, total = service.rechercher_livres(db, filtres, page=page, taille=taille)
     return LivrePage(
-        items=[LivreRead.model_validate(livre) for livre in livres],
+        items=_avec_disponibilite(db, livres),
         total=total,
         page=page,
         taille=taille,

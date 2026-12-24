@@ -4,7 +4,8 @@ from decimal import Decimal
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from src.models import Auteur, Categorie, Livre
+from src.models import Auteur, Categorie, Exemplaire, Livre
+from src.models.enums import StatutExemplaire
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,22 @@ def obtenir_livre(db: Session, id_livre: int) -> Livre | None:
         .where(Livre.id_livre == id_livre)
     )
     return db.scalar(stmt)
+
+
+def compter_disponibles(db: Session, ids_livres: list[int]) -> dict[int, int]:
+    """Exemplaires au statut « disponible » pour chaque livre demandé (0 si aucun)."""
+    if not ids_livres:
+        return {}
+    lignes = db.execute(
+        select(Exemplaire.id_livre, func.count(Exemplaire.id_exemplaire))
+        .where(
+            Exemplaire.id_livre.in_(ids_livres),
+            Exemplaire.statut == StatutExemplaire.disponible,
+        )
+        .group_by(Exemplaire.id_livre)
+    ).all()
+    compte = dict(lignes)
+    return {id_livre: compte.get(id_livre, 0) for id_livre in ids_livres}
 
 
 def rechercher_livres(

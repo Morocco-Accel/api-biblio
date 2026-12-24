@@ -124,6 +124,9 @@ class LivreRead(ReadSchema):
     editeur: EditeurResume | None
     categorie: CategorieResume | None
     auteurs: list[AuteurResume]
+    # Exemplaires au statut « disponible ». Rempli par les routes publiques du catalogue ;
+    # None ailleurs (les routes d'administration ne l'utilisent pas).
+    nb_exemplaires_disponibles: int | None = None
 
 
 class LivrePage(BaseModel):
