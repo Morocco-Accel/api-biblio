@@ -2,6 +2,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from src.core.config import settings
 from src.db import SessionLocal
@@ -49,6 +50,15 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+# Browser access from the front end. Auth uses the Authorization header (no cookies), so
+# credentials stay off. Origins come from CORS_ORIGINS, never hardcoded.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.origines_cors,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def root():

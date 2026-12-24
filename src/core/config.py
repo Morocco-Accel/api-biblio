@@ -32,6 +32,13 @@ class Settings(BaseSettings):
     # On by default: at startup, the app adds fictitious books, authors and publishers for testing.
     # Idempotent, so redeploys don't duplicate them. Set to false to stop seeding.
     SEED_MOCK_CATALOGUE: bool = True
+    # Origins allowed to call the API from a browser, comma-separated, e.g. https://example.com.
+    # Empty = no cross-origin browser access.
+    CORS_ORIGINS: str = ""
+
+    @property
+    def origines_cors(self) -> list[str]:
+        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
 
     @property
     def DATABASE_URL(self) -> str:
