@@ -18,8 +18,10 @@ class Livre(Base):
 
     id_livre: Mapped[int] = mapped_column(primary_key=True)
     isbn: Mapped[str] = mapped_column(String(13), unique=True)
-    titre: Mapped[str] = mapped_column(String(255))
-    description: Mapped[str | None] = mapped_column(Text)
+    titre_fr: Mapped[str] = mapped_column(String(255))
+    titre_ar: Mapped[str | None] = mapped_column(String(255))
+    description_fr: Mapped[str | None] = mapped_column(Text)
+    description_ar: Mapped[str | None] = mapped_column(Text)
     quantite_totale: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     annee_publication: Mapped[int | None] = mapped_column(Integer)
     prix_vente: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))

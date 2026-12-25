@@ -14,7 +14,7 @@ def obtenir_auteur(db: Session, id_auteur: int) -> Auteur | None:
 
 
 def creer_auteur(db: Session, data: AuteurCreate) -> Auteur:
-    auteur = Auteur(nom=data.nom, prenom=data.prenom, nationalite=data.nationalite)
+    auteur = Auteur(nom_fr=data.nom_fr, nom_ar=data.nom_ar, prenom_fr=data.prenom_fr, prenom_ar=data.prenom_ar, nationalite=data.nationalite)
     db.add(auteur)
     db.commit()
     db.refresh(auteur)

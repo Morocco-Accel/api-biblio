@@ -94,7 +94,7 @@ def _livre_vendable(db: Session, id_livre: int, quantite: int) -> Livre:
     if livre.prix_vente is None:
         raise LivrePrixManquant()
     if livre.stock_vente < quantite:
-        raise StockInsuffisant(f"Stock insuffisant pour « {livre.titre} » (disponible : {livre.stock_vente})")
+        raise StockInsuffisant(f"Stock insuffisant pour « {livre.titre_fr} » (disponible : {livre.stock_vente})")
     return livre
 
 
@@ -191,7 +191,7 @@ def modifier_ligne(db: Session, commande: Commande, ligne: LigneCommande, quanti
     delta = quantite - ligne.quantite
     if delta > 0 and ligne.livre.stock_vente < delta:
         raise StockInsuffisant(
-            f"Stock insuffisant pour « {ligne.livre.titre} » (disponible : {ligne.livre.stock_vente})"
+            f"Stock insuffisant pour « {ligne.livre.titre_fr} » (disponible : {ligne.livre.stock_vente})"
         )
     ligne.livre.stock_vente -= delta
     ligne.quantite = quantite

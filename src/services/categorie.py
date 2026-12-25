@@ -14,9 +14,9 @@ class CategorieUtilisee(Exception):
     pass
 
 
-def _nom_pris(db: Session, nom: str, sauf: int | None = None) -> bool:
+def _nom_pris(db: Session, nom_fr: str, sauf: int | None = None) -> bool:
     # Case-insensitive, so "Roman" and "roman" can't coexist.
-    stmt = select(Categorie.id_categorie).where(func.lower(Categorie.nom) == nom.lower())
+    stmt = select(Categorie.id_categorie).where(func.lower(Categorie.nom_fr) == nom_fr.lower())
     if sauf is not None:
         stmt = stmt.where(Categorie.id_categorie != sauf)
     return db.scalar(stmt.limit(1)) is not None
@@ -31,9 +31,9 @@ def obtenir_categorie(db: Session, id_categorie: int) -> Categorie | None:
 
 
 def creer_categorie(db: Session, data: CategorieCreate) -> Categorie:
-    if _nom_pris(db, data.nom):
+    if _nom_pris(db, data.nom_fr):
         raise CategorieDejaExistante()
-    categorie = Categorie(nom=data.nom)
+    categorie = Categorie(nom_fr=data.nom_fr, nom_ar=data.nom_ar)
     db.add(categorie)
     db.commit()
     db.refresh(categorie)
@@ -42,7 +42,7 @@ def creer_categorie(db: Session, data: CategorieCreate) -> Categorie:
 
 def modifier_categorie(db: Session, categorie: Categorie, data: CategorieUpdate) -> Categorie:
     changements = data.model_dump(exclude_unset=True)
-    if "nom" in changements and _nom_pris(db, changements["nom"], sauf=categorie.id_categorie):
+    if "nom_fr" in changements and _nom_pris(db, changements["nom_fr"], sauf=categorie.id_categorie):
         raise CategorieDejaExistante()
     for champ, valeur in changements.items():
         setattr(categorie, champ, valeur)

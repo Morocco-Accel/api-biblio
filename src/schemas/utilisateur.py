@@ -15,8 +15,10 @@ def _within_bcrypt_limit(value: str) -> str:
 class UtilisateurCreate(BaseModel):
     """Self-registration (inscription). Always creates an adherent."""
 
-    nom: str = Field(min_length=1, max_length=100)
-    prenom: str = Field(min_length=1, max_length=100)
+    nom_fr: str = Field(min_length=1, max_length=100)
+    nom_ar: str | None = Field(default=None, max_length=100)
+    prenom_fr: str = Field(min_length=1, max_length=100)
+    prenom_ar: str | None = Field(default=None, max_length=100)
     email: EmailStr = Field(max_length=255)
     mot_de_passe: str = Field(min_length=8, max_length=72)
     telephone: str | None = Field(default=None, max_length=20)
@@ -29,8 +31,10 @@ class CompteTemporaireCreate(BaseModel):
     """Account created by staff. The role is set by the endpoint, never by the request body,
     and the service generates a temporary password the user must change at first login."""
 
-    nom: str = Field(min_length=1, max_length=100)
-    prenom: str = Field(min_length=1, max_length=100)
+    nom_fr: str = Field(min_length=1, max_length=100)
+    nom_ar: str | None = Field(default=None, max_length=100)
+    prenom_fr: str = Field(min_length=1, max_length=100)
+    prenom_ar: str | None = Field(default=None, max_length=100)
     email: EmailStr = Field(max_length=255)
     telephone: str | None = Field(default=None, max_length=20)
     pic_profile: str | None = Field(default=None, max_length=500)
@@ -46,10 +50,12 @@ class PasswordChange(BaseModel):
 class UtilisateurUpdate(PatchModel):
     """Partial update of one's own profile. Email and password have their own endpoints."""
 
-    CHAMPS_OBLIGATOIRES = frozenset({"nom", "prenom"})
+    CHAMPS_OBLIGATOIRES = frozenset({"nom_fr", "prenom_fr"})
 
-    nom: str | None = Field(default=None, min_length=1, max_length=100)
-    prenom: str | None = Field(default=None, min_length=1, max_length=100)
+    nom_fr: str | None = Field(default=None, min_length=1, max_length=100)
+    nom_ar: str | None = Field(default=None, max_length=100)
+    prenom_fr: str | None = Field(default=None, min_length=1, max_length=100)
+    prenom_ar: str | None = Field(default=None, max_length=100)
     telephone: str | None = Field(default=None, max_length=20)
     pic_profile: str | None = Field(default=None, max_length=500)
 
@@ -67,8 +73,10 @@ class UtilisateurRead(ReadSchema):
     """Public view of a user. Never exposes mot_de_passe_hash."""
 
     id_utilisateur: int
-    nom: str
-    prenom: str
+    nom_fr: str
+    nom_ar: str | None = None
+    prenom_fr: str
+    prenom_ar: str | None = None
     email: str
     role: Role
     pic_profile: str | None

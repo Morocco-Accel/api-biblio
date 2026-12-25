@@ -2,6 +2,8 @@
 
 Cette documentation décrit chaque point d'accès de l'API : son rôle, ce qu'il attend en entrée, ce qu'il renvoie, les erreurs possibles et la logique métier appliquée. Elle sert de référence pour ajouter, modifier ou supprimer une fonctionnalité.
 
+**Noms bilingues.** Les livres (`titre`, `description`), les catégories (`nom`), les éditeurs (`nom`), les auteurs (`nom`, `prenom`) et les utilisateurs (`nom`, `prenom`) existent en français (`*_fr`, obligatoire pour les noms et titres) et en arabe (`*_ar`, facultatif, `null` si absent). Exemple : `titre_fr` et `titre_ar`. Les filtres de recherche (`titre`, `nom`, `prenom`, `categorie`, `auteur`) cherchent dans les deux langues.
+
 La documentation interactive reste disponible sur le serveur lancé : `/docs` (Swagger UI), `/redoc`, et la spécification brute `/openapi.json`.
 
 ---
@@ -248,21 +250,21 @@ Les lectures sont publiques. Les écritures sont réservées au Staff, car elles
   - `prix_min`, `prix_max` : bornes sur `prix_vente`. `prix_min` ne peut pas être supérieur à `prix_max` (`422`).
   - `categorie` : nom de catégorie, recherche partielle.
   - `auteur` : nom ou prénom d'auteur, recherche partielle. Un livre est renvoyé une seule fois même s'il a plusieurs auteurs correspondants.
-  - `titre` : recherche partielle.
+  - `titre` : recherche partielle, dans le titre français et arabe.
   - `isbn` : correspondance exacte. Les tirets et espaces sont ignorés.
   - `page` (défaut 1), `taille` (défaut 12, maximum 100).
 - **Sortie** (`LivrePage`) : `items` (liste de `LivreRead`), `total`, `page`, `taille`, `pages`.
 
 ### GET `/catalogue/livres/{id_livre}`
 - **Accès** : Public
-- **Sortie** (`LivreRead`) : `id_livre`, `isbn`, `titre`, `description`, `quantite_totale`, `annee_publication`, `prix_vente`, `stock_vente`, `editeur` (nom, pays), `categorie` (nom), `auteurs` (nom, prénom, nationalité).
+- **Sortie** (`LivreRead`) : `id_livre`, `isbn`, `titre_fr`, `titre_ar`, `description_fr`, `description_ar`, `quantite_totale`, `annee_publication`, `prix_vente`, `stock_vente`, `editeur` (nom, pays), `categorie` (nom), `auteurs` (nom, prénom, nationalité).
 - **Erreurs** : `404` livre introuvable.
 
 ### POST `/catalogue/livres`
 - **Accès** : Staff
 - **Entrée** (`LivreCreate`) :
   - `isbn` (10 ou 13 chiffres, obligatoire, unique)
-  - `titre` (1 à 255, obligatoire)
+  - `titre_fr` (1 à 255, obligatoire) ; `titre_ar` (facultatif)
   - `description` (texte libre, optionnel)
   - `quantite_totale` (entier ≥ 0, défaut 1) : nombre d'exemplaires physiques prévus.
   - `annee_publication` (0 à 9999, optionnel)
@@ -275,9 +277,9 @@ Les lectures sont publiques. Les écritures sont réservées au Staff, car elles
 
 ### PATCH `/catalogue/livres/{id_livre}`
 - **Accès** : Staff
-- **Entrée** (`LivreUpdate`, tous optionnels) : `titre` (non vide), `description`, `quantite_totale`, `annee_publication`, `prix_vente`, `stock_vente`, `id_editeur`, `id_categorie`, `auteur_ids`.
+- **Entrée** (`LivreUpdate`, tous optionnels) : `titre_fr` (non vide), `titre_ar`, `description_fr`, `description_ar`, `quantite_totale`, `annee_publication`, `prix_vente`, `stock_vente`, `id_editeur`, `id_categorie`, `auteur_ids`.
 - **Sortie** : `LivreRead`.
-- **Erreurs** : `404` ; `422` `titre`, `quantite_totale` ou `stock_vente` envoyé à `null`, ou référence introuvable.
+- **Erreurs** : `404` ; `422` `titre_fr`, `quantite_totale` ou `stock_vente` envoyé à `null`, ou référence introuvable.
 - **Logique** : `auteur_ids` **remplace** la liste complète des auteurs (liste vide = aucun auteur). `prix_vente: null` retire le prix. L'ISBN ne se modifie pas.
 
 ### DELETE `/catalogue/livres/{id_livre}`

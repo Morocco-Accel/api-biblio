@@ -88,8 +88,10 @@ def creer_livre(db: Session, data: LivreCreate) -> Livre:
 
     livre = Livre(
         isbn=data.isbn,
-        titre=data.titre,
-        description=data.description,
+        titre_fr=data.titre_fr,
+        titre_ar=data.titre_ar,
+        description_fr=data.description_fr,
+        description_ar=data.description_ar,
         quantite_totale=data.quantite_totale,
         annee_publication=data.annee_publication,
         prix_vente=data.prix_vente,

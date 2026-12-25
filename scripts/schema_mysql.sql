@@ -217,3 +217,39 @@ CREATE TABLE favori (
 
 UPDATE alembic_version SET version_num='31f856ae6b83' WHERE alembic_version.version_num = 'd63af98486b5';
 
+-- Running upgrade 31f856ae6b83 -> b7c2e9d4a1f3
+
+ALTER TABLE livre CHANGE titre titre_fr VARCHAR(255) NOT NULL;
+
+ALTER TABLE livre ADD COLUMN titre_ar VARCHAR(255);
+
+ALTER TABLE livre CHANGE description description_fr TEXT NULL;
+
+ALTER TABLE livre ADD COLUMN description_ar TEXT;
+
+ALTER TABLE categorie CHANGE nom nom_fr VARCHAR(100) NOT NULL;
+
+ALTER TABLE categorie ADD COLUMN nom_ar VARCHAR(100);
+
+ALTER TABLE editeur CHANGE nom nom_fr VARCHAR(150) NOT NULL;
+
+ALTER TABLE editeur ADD COLUMN nom_ar VARCHAR(150);
+
+ALTER TABLE auteur CHANGE nom nom_fr VARCHAR(100) NOT NULL;
+
+ALTER TABLE auteur CHANGE prenom prenom_fr VARCHAR(100) NULL;
+
+ALTER TABLE auteur ADD COLUMN nom_ar VARCHAR(100);
+
+ALTER TABLE auteur ADD COLUMN prenom_ar VARCHAR(100);
+
+ALTER TABLE utilisateur CHANGE nom nom_fr VARCHAR(100) NOT NULL;
+
+ALTER TABLE utilisateur CHANGE prenom prenom_fr VARCHAR(100) NOT NULL;
+
+ALTER TABLE utilisateur ADD COLUMN nom_ar VARCHAR(100);
+
+ALTER TABLE utilisateur ADD COLUMN prenom_ar VARCHAR(100);
+
+UPDATE alembic_version SET version_num='b7c2e9d4a1f3' WHERE alembic_version.version_num = '31f856ae6b83';
+

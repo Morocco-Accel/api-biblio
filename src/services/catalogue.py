@@ -26,20 +26,22 @@ def _appliquer_filtres(stmt, filtres: FiltresLivres):
     if filtres.prix_max is not None:
         stmt = stmt.where(Livre.prix_vente <= filtres.prix_max)
     if filtres.categorie:
-        stmt = stmt.where(Livre.categorie.has(Categorie.nom.icontains(filtres.categorie, autoescape=True)))
+        stmt = stmt.where(Livre.categorie.has(or_(Categorie.nom_fr.icontains(filtres.categorie, autoescape=True), Categorie.nom_ar.icontains(filtres.categorie, autoescape=True))))
     if filtres.auteur:
         # EXISTS subquery: a book with several matching authors is still returned once.
         motif = filtres.auteur
         stmt = stmt.where(
             Livre.auteurs.any(
                 or_(
-                    Auteur.nom.icontains(motif, autoescape=True),
-                    Auteur.prenom.icontains(motif, autoescape=True),
+                    Auteur.nom_fr.icontains(motif, autoescape=True),
+                    Auteur.nom_ar.icontains(motif, autoescape=True),
+                    Auteur.prenom_fr.icontains(motif, autoescape=True),
+                    Auteur.prenom_ar.icontains(motif, autoescape=True),
                 )
             )
         )
     if filtres.titre:
-        stmt = stmt.where(Livre.titre.icontains(filtres.titre, autoescape=True))
+        stmt = stmt.where(or_(Livre.titre_fr.icontains(filtres.titre, autoescape=True), Livre.titre_ar.icontains(filtres.titre, autoescape=True)))
     if filtres.isbn:
         # Hyphens and spaces are common in printed ISBNs; the table stores digits only.
         isbn = filtres.isbn.replace("-", "").replace(" ", "")

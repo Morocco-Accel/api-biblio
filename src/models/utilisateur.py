@@ -11,8 +11,10 @@ class Utilisateur(Base):
     __tablename__ = "utilisateur"
 
     id_utilisateur: Mapped[int] = mapped_column(primary_key=True)
-    nom: Mapped[str] = mapped_column(String(100))
-    prenom: Mapped[str] = mapped_column(String(100))
+    nom_fr: Mapped[str] = mapped_column(String(100))
+    nom_ar: Mapped[str | None] = mapped_column(String(100))
+    prenom_fr: Mapped[str] = mapped_column(String(100))
+    prenom_ar: Mapped[str | None] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(255), unique=True)
     mot_de_passe_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[Role] = mapped_column(str_enum(Role), default=Role.adherent)

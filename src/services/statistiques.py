@@ -54,10 +54,10 @@ def livres_les_plus_empruntes(db: Session) -> list[tuple[int, str, int]]:
     Ties are broken by id_livre so the order is stable."""
     nombre = func.count(Emprunt.id_emprunt)
     lignes = db.execute(
-        select(Livre.id_livre, Livre.titre, nombre)
+        select(Livre.id_livre, Livre.titre_fr, nombre)
         .join(Exemplaire, Exemplaire.id_livre == Livre.id_livre)
         .join(Emprunt, Emprunt.id_exemplaire == Exemplaire.id_exemplaire)
-        .group_by(Livre.id_livre, Livre.titre)
+        .group_by(Livre.id_livre, Livre.titre_fr)
         .order_by(nombre.desc(), Livre.id_livre)
         .limit(NOMBRE_LIVRES_TOP)
     ).all()

@@ -239,14 +239,14 @@ def isbn13(corps12: str) -> str:
 
 def supprimer_ancien_catalogue_factice(db: Session) -> int:
     """Remove the rows from the first, fictitious version of the catalogue. Returns how many books were removed."""
-    anciens = db.scalars(select(Livre).where(Livre.titre.like("Livre de test %"))).all()
+    anciens = db.scalars(select(Livre).where(Livre.titre_fr.like("Livre de test %"))).all()
     for livre in anciens:
         db.delete(livre)
     db.flush()
-    for editeur in db.scalars(select(Editeur).where(Editeur.nom.like("Éditions Test %"))).all():
+    for editeur in db.scalars(select(Editeur).where(Editeur.nom_fr.like("Éditions Test %"))).all():
         if not editeur.livres:
             db.delete(editeur)
-    for auteur in db.scalars(select(Auteur).where(Auteur.nom == "Auteur Test")).all():
+    for auteur in db.scalars(select(Auteur).where(Auteur.nom_fr == "Auteur Test")).all():
         if not auteur.livres:
             db.delete(auteur)
     db.flush()
@@ -262,18 +262,18 @@ def semer_catalogue_factice(db: Session) -> dict[str, int]:
 
         editeurs: dict[str, Editeur] = {}
         for cle, (nom, pays) in EDITEURS.items():
-            editeur = db.scalar(select(Editeur).where(Editeur.nom == nom))
+            editeur = db.scalar(select(Editeur).where(Editeur.nom_fr == nom))
             if editeur is None:
-                editeur = Editeur(nom=nom, pays=pays)
+                editeur = Editeur(nom_fr=nom, pays=pays)
                 db.add(editeur)
                 crees["editeurs"] += 1
             editeurs[cle] = editeur
 
         auteurs: dict[str, Auteur] = {}
         for cle, (nom, prenom, nationalite) in AUTEURS.items():
-            auteur = db.scalar(select(Auteur).where(Auteur.nom == nom, Auteur.prenom == prenom))
+            auteur = db.scalar(select(Auteur).where(Auteur.nom_fr == nom, Auteur.prenom_fr == prenom))
             if auteur is None:
-                auteur = Auteur(nom=nom, prenom=prenom, nationalite=nationalite)
+                auteur = Auteur(nom_fr=nom, prenom_fr=prenom, nationalite=nationalite)
                 db.add(auteur)
                 crees["auteurs"] += 1
             auteurs[cle] = auteur
@@ -287,8 +287,8 @@ def semer_catalogue_factice(db: Session) -> dict[str, int]:
             db.add(
                 Livre(
                     isbn=isbn,
-                    titre=titre,
-                    description=None,
+                    titre_fr=titre,
+                    description_fr=None,
                     annee_publication=annee,
                     prix_vente=Decimal(80 + (numero * 37) % 180) / 10,  # placeholder, 8.00 to 25.90
                     stock_vente=numero % 9,

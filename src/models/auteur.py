@@ -9,8 +9,10 @@ class Auteur(Base):
     __tablename__ = "auteur"
 
     id_auteur: Mapped[int] = mapped_column(primary_key=True)
-    nom: Mapped[str] = mapped_column(String(100))
-    prenom: Mapped[str | None] = mapped_column(String(100))
+    nom_fr: Mapped[str] = mapped_column(String(100))
+    nom_ar: Mapped[str | None] = mapped_column(String(100))
+    prenom_fr: Mapped[str | None] = mapped_column(String(100))
+    prenom_ar: Mapped[str | None] = mapped_column(String(100))
     nationalite: Mapped[str | None] = mapped_column(String(80))
 
     livres: Mapped[list["Livre"]] = relationship(

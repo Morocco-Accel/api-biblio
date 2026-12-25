@@ -85,8 +85,8 @@ def _creer(
         raise EmailDejaUtilise(email)
 
     utilisateur = Utilisateur(
-        nom=nom,
-        prenom=prenom,
+        nom_fr=nom,
+        prenom_fr=prenom,
         email=email,
         mot_de_passe_hash=hash_password(mot_de_passe),
         role=role,
@@ -104,8 +104,8 @@ def inscrire_adherent(db: Session, data: UtilisateurCreate) -> Utilisateur:
     """Self-registration. The user chooses their own password, so no forced change."""
     return _creer(
         db,
-        nom=data.nom,
-        prenom=data.prenom,
+        nom_fr=data.nom_fr,
+        prenom_fr=data.prenom_fr,
         email=data.email,
         mot_de_passe=data.mot_de_passe,
         role="adherent",
@@ -121,9 +121,9 @@ def _appliquer_filtres_utilisateurs(stmt, filtres: FiltresUtilisateurs, roles: f
         roles = roles & {filtres.role}
     stmt = stmt.where(Utilisateur.role.in_([RoleModele(r) for r in roles]))
     if filtres.nom:
-        stmt = stmt.where(Utilisateur.nom.icontains(filtres.nom, autoescape=True))
+        stmt = stmt.where(Utilisateur.nom_fr.icontains(filtres.nom, autoescape=True))
     if filtres.prenom:
-        stmt = stmt.where(Utilisateur.prenom.icontains(filtres.prenom, autoescape=True))
+        stmt = stmt.where(Utilisateur.prenom_fr.icontains(filtres.prenom, autoescape=True))
     if filtres.email:
         stmt = stmt.where(Utilisateur.email.icontains(filtres.email, autoescape=True))
     if filtres.telephone:
@@ -200,8 +200,8 @@ def creer_compte_temporaire(db: Session, data: CompteTemporaireCreate, role: Rol
     temporaire = generer_mot_de_passe_temporaire()
     utilisateur = _creer(
         db,
-        nom=data.nom,
-        prenom=data.prenom,
+        nom_fr=data.nom_fr,
+        prenom_fr=data.prenom_fr,
         email=data.email,
         mot_de_passe=temporaire,
         role=role,
@@ -229,8 +229,8 @@ def creer_super_admin_initial(
     try:
         utilisateur = _creer(
             db,
-            nom=nom,
-            prenom=prenom,
+            nom_fr=nom,
+            prenom_fr=prenom,
             email=email,
             mot_de_passe=temporaire,
             role=ROLE_SUPER_ADMIN,

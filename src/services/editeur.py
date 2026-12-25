@@ -19,7 +19,7 @@ def obtenir_editeur(db: Session, id_editeur: int) -> Editeur | None:
 
 
 def creer_editeur(db: Session, data: EditeurCreate) -> Editeur:
-    editeur = Editeur(nom=data.nom, pays=data.pays)
+    editeur = Editeur(nom_fr=data.nom_fr, nom_ar=data.nom_ar, pays=data.pays)
     db.add(editeur)
     db.commit()
     db.refresh(editeur)

@@ -9,7 +9,8 @@ Isbn = Annotated[str, Field(pattern=r"^\d{10}(\d{3})?$", description="ISBN-10 or
 
 
 class EditeurCreate(BaseModel):
-    nom: str = Field(min_length=1, max_length=150)
+    nom_fr: str = Field(min_length=1, max_length=150)
+    nom_ar: str | None = Field(default=None, max_length=150)
     pays: str | None = Field(default=None, max_length=80)
 
 
@@ -20,22 +21,25 @@ class EditeurRead(ReadSchema, EditeurCreate):
 class EditeurUpdate(PatchModel):
     """Partial update: only fields that are sent are changed."""
 
-    CHAMPS_OBLIGATOIRES = frozenset({"nom"})
+    CHAMPS_OBLIGATOIRES = frozenset({"nom_fr"})
 
-    nom: str | None = Field(default=None, min_length=1, max_length=150)
+    nom_fr: str | None = Field(default=None, min_length=1, max_length=150)
+    nom_ar: str | None = Field(default=None, max_length=150)
     pays: str | None = Field(default=None, max_length=80)
 
 
 class CategorieCreate(BaseModel):
-    nom: str = Field(min_length=1, max_length=100)
+    nom_fr: str = Field(min_length=1, max_length=100)
+    nom_ar: str | None = Field(default=None, max_length=100)
 
 
 class CategorieUpdate(PatchModel):
     """Partial update: only fields that are sent are changed."""
 
-    CHAMPS_OBLIGATOIRES = frozenset({"nom"})
+    CHAMPS_OBLIGATOIRES = frozenset({"nom_fr"})
 
-    nom: str | None = Field(default=None, min_length=1, max_length=100)
+    nom_fr: str | None = Field(default=None, min_length=1, max_length=100)
+    nom_ar: str | None = Field(default=None, max_length=100)
 
 
 class CategorieRead(ReadSchema, CategorieCreate):
@@ -43,18 +47,22 @@ class CategorieRead(ReadSchema, CategorieCreate):
 
 
 class AuteurCreate(BaseModel):
-    nom: str = Field(min_length=1, max_length=100)
-    prenom: str | None = Field(default=None, max_length=100)
+    nom_fr: str = Field(min_length=1, max_length=100)
+    nom_ar: str | None = Field(default=None, max_length=100)
+    prenom_fr: str | None = Field(default=None, max_length=100)
+    prenom_ar: str | None = Field(default=None, max_length=100)
     nationalite: str | None = Field(default=None, max_length=80)
 
 
 class AuteurUpdate(PatchModel):
     """Partial update: only fields that are sent are changed."""
 
-    CHAMPS_OBLIGATOIRES = frozenset({"nom"})
+    CHAMPS_OBLIGATOIRES = frozenset({"nom_fr"})
 
-    nom: str | None = Field(default=None, min_length=1, max_length=100)
-    prenom: str | None = Field(default=None, max_length=100)
+    nom_fr: str | None = Field(default=None, min_length=1, max_length=100)
+    nom_ar: str | None = Field(default=None, max_length=100)
+    prenom_fr: str | None = Field(default=None, max_length=100)
+    prenom_ar: str | None = Field(default=None, max_length=100)
     nationalite: str | None = Field(default=None, max_length=80)
 
 
@@ -64,8 +72,10 @@ class AuteurRead(ReadSchema, AuteurCreate):
 
 class LivreCreate(BaseModel):
     isbn: Isbn
-    titre: str = Field(min_length=1, max_length=255)
-    description: str | None = None
+    titre_fr: str = Field(min_length=1, max_length=255)
+    titre_ar: str | None = Field(default=None, max_length=255)
+    description_fr: str | None = None
+    description_ar: str | None = None
     quantite_totale: int = Field(default=1, ge=0)
     annee_publication: int | None = Field(default=None, ge=0, le=9999)
     prix_vente: Money | None = None
@@ -78,10 +88,12 @@ class LivreCreate(BaseModel):
 class LivreUpdate(PatchModel):
     """Partial update: only fields that are sent are changed. `auteur_ids` replaces the whole author list."""
 
-    CHAMPS_OBLIGATOIRES = frozenset({"titre", "quantite_totale", "stock_vente"})
+    CHAMPS_OBLIGATOIRES = frozenset({"titre_fr", "quantite_totale", "stock_vente"})
 
-    titre: str | None = Field(default=None, min_length=1, max_length=255)
-    description: str | None = None
+    titre_fr: str | None = Field(default=None, min_length=1, max_length=255)
+    titre_ar: str | None = Field(default=None, max_length=255)
+    description_fr: str | None = None
+    description_ar: str | None = None
     quantite_totale: int | None = Field(default=None, ge=0)
     annee_publication: int | None = Field(default=None, ge=0, le=9999)
     prix_vente: Money | None = None
@@ -94,29 +106,35 @@ class LivreUpdate(PatchModel):
 class EditeurResume(ReadSchema):
     """Publisher as shown inside a book (no id)."""
 
-    nom: str
+    nom_fr: str
+    nom_ar: str | None = None
     pays: str | None
 
 
 class CategorieResume(ReadSchema):
     """Category as shown inside a book (no id)."""
 
-    nom: str
+    nom_fr: str
+    nom_ar: str | None = None
 
 
 class AuteurResume(ReadSchema):
     """Author as shown inside a book (no id)."""
 
-    nom: str
-    prenom: str | None
+    nom_fr: str
+    nom_ar: str | None = None
+    prenom_fr: str | None
+    prenom_ar: str | None = None
     nationalite: str | None
 
 
 class LivreRead(ReadSchema):
     id_livre: int
     isbn: str
-    titre: str
-    description: str | None
+    titre_fr: str
+    titre_ar: str | None = None
+    description_fr: str | None
+    description_ar: str | None = None
     quantite_totale: int
     annee_publication: int | None
     prix_vente: Decimal | None
