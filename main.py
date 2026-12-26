@@ -5,9 +5,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.core.config import settings
-from src.db import SessionLocal
+from src.db import SessionLocal, engine
 from src.routers import private, public
 from src.services import catalogue_factice as service_catalogue
+from src.services import donnees_mock
 from src.services import utilisateur as service
 
 # "uvicorn.error" is the logger uvicorn itself prints through, so these lines show in the deploy logs.
@@ -34,6 +35,16 @@ async def lifespan(_app: FastAPI):
         )
     else:
         logger.info("Super admin bootstrap: no account created (a super_admin already exists).")
+
+    # Startup: inject the mock dataset once (idempotent). Failures are logged; the app still starts.
+    if settings.SEED_MOCK_DATA:
+        try:
+            if donnees_mock.semer_donnees_mock(engine):
+                logger.warning("Mock dataset injected into the database.")
+            else:
+                logger.info("Mock dataset already present: nothing injected.")
+        except Exception:
+            logger.exception("Mock dataset injection failed; nothing was written.")
 
     # Startup: add the mock catalogue for testing (idempotent). Off when SEED_MOCK_CATALOGUE is false.
     if settings.SEED_MOCK_CATALOGUE:
