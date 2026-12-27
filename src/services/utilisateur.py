@@ -71,8 +71,8 @@ def trouver_par_email(db: Session, email: str) -> Utilisateur | None:
 def _creer(
     db: Session,
     *,
-    nom: str,
-    prenom: str,
+    nom_fr: str,
+    prenom_fr: str,
     email: str,
     mot_de_passe: str,
     role: Role,
@@ -85,8 +85,8 @@ def _creer(
         raise EmailDejaUtilise(email)
 
     utilisateur = Utilisateur(
-        nom_fr=nom,
-        prenom_fr=prenom,
+        nom_fr=nom_fr,
+        prenom_fr=prenom_fr,
         email=email,
         mot_de_passe_hash=hash_password(mot_de_passe),
         role=role,

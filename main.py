@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.core.config import settings
 from src.db import SessionLocal, engine
+from src.db.migrations import appliquer_migrations
 from src.routers import private, public
 from src.services import catalogue_factice as service_catalogue
 from src.services import donnees_mock
@@ -23,7 +24,13 @@ ROOT_PRENOM = "Super"
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # Startup runs after the migrations have been applied.
+    # Schema first: bring the database to the latest Alembic revision. A failure stops startup.
+    if settings.MIGRATIONS_AU_DEMARRAGE:
+        appliquer_migrations()
+        logger.info("Database migrations are up to date.")
+    else:
+        logger.info("Startup migrations disabled (MIGRATIONS_AU_DEMARRAGE=false).")
+
     with SessionLocal() as db:
         cree = service.creer_super_admin_initial(db, email=ROOT_EMAIL, nom=ROOT_NOM, prenom=ROOT_PRENOM)
     if cree is not None:

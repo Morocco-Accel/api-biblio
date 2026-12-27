@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     # Inject the mock dataset (src/seeds/seed_mock_data.sql) once, at startup. Skipped when it is
     # already there. Off by default: enable it per environment on purpose.
     SEED_MOCK_DATA: bool = False
+    # Apply Alembic migrations at startup. Set false when migrations are run from another machine.
+    MIGRATIONS_AU_DEMARRAGE: bool = True
     # Origins allowed to call the API from a browser, comma-separated, e.g. https://example.com.
     # Empty = no cross-origin browser access.
     CORS_ORIGINS: str = ""
